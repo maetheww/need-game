@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Need Game</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: var(--tg-theme-bg-color, #0f1115);
+    --bg2: var(--tg-theme-secondary-bg-color, #181b22);
+    --text: var(--tg-theme-text-color, #f2f4f8);
+    --hint: var(--tg-theme-hint-color, #8a93a6);
+    --accent: var(--tg-theme-button-color, #2f6bff);
+    --accent-text: var(--tg-theme-button-text-color, #ffffff);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--text); padding-bottom: 90px; }
+  header { padding: 16px 16px 8px; }
+  h1 { margin: 0 0 12px; font-size: 22px; }
+  .search { width: 100%; padding: 11px 14px; border-radius: var(--radius); border: none;
+            background: var(--bg2); color: var(--text); font-size: 15px; outline: none; }
+  .tabs { display: flex; gap: 8px; padding: 10px 16px; overflow-x: auto; position: sticky; top: 0;
+          background: var(--bg); z-index: 5; }
+  .tab { flex: none; padding: 8px 14px; border-radius: 999px; background: var(--bg2); color: var(--text);
+         border: none; font-size: 14px; cursor: pointer; }
+  .tab.active { background: var(--accent); color: var(--accent-text); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 6px 16px; }
+  .card { background: var(--bg2); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+  .cover { aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; font-size: 52px;
+           background: linear-gradient(135deg, #1d3fa8, #00439c 45%, #0a1a3f); }
+  .cover img { width: 100%; height: 100%; object-fit: cover; }
+  .info { padding: 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .title { font-size: 14px; font-weight: 600; line-height: 1.25; }
+  .platform { font-size: 12px; color: var(--hint); }
+  .prices { margin-top: auto; display: flex; align-items: baseline; gap: 6px; }
+  .price { font-weight: 700; font-size: 16px; }
+  .old { font-size: 12px; color: var(--hint); text-decoration: line-through; }
+  .btn { margin-top: 8px; padding: 9px; border: none; border-radius: 10px; background: var(--accent);
+         color: var(--accent-text); font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; }
+  .qty { margin-top: 8px; display: flex; align-items: center; justify-content: space-between;
+         background: var(--bg); border-radius: 10px; }
+  .qty button { width: 38px; height: 36px; border: none; background: transparent; color: var(--accent);
+                font-size: 20px; font-weight: 700; cursor: pointer; }
+  .empty { text-align: center; color: var(--hint); padding: 40px 16px; }
+  /* Корзина */
+  .cart { display: none; padding: 16px; }
+  .cart.open { display: block; }
+  .cart-row { display: flex; justify-content: space-between; gap: 10px; padding: 12px 0;
+              border-bottom: 1px solid var(--bg2); font-size: 15px; }
+  .cart-total { display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; padding: 16px 0; }
+  textarea { width: 100%; min-height: 80px; padding: 12px; border-radius: var(--radius); border: none;
+             background: var(--bg2); color: var(--text); font-size: 15px; font-family: inherit; resize: vertical; }
+  label { display: block; font-size: 13px; color: var(--hint); margin: 8px 0 6px; }
+  .back { background: none; border: none; color: var(--accent); font-size: 15px; padding: 0 0 12px; cursor: pointer; }
+  .fallback-bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px; background: var(--bg); display: none; }
+  .note { font-size: 12px; color: var(--hint); text-align: center; padding: 16px; }
+</style>
+</head>
+<body>
+<div id="shop">
+  <header>
+    <h1 id="shopName">Need Game</h1>
+    <input id="search" class="search" type="search" placeholder="Поиск игры или подписки">
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <main class="grid" id="grid"></main>
+  <div class="note">Неофициальный магазин. Не связан с Sony Interactive Entertainment.</div>
+</div>
+
+<div class="cart" id="cart">
+  <button class="back" id="backBtn">← В каталог</button>
+  <h1>Корзина</h1>
+  <div id="cartList"></div>
+  <div class="cart-total"><span>Итого</span><span id="cartTotal">0</span></div>
+  <label for="comment">Комментарий к заказу (регион аккаунта, удобный способ оплаты и т.п.)</label>
+  <textarea id="comment" maxlength="300" placeholder="Например: турецкий аккаунт, оплата переводом"></textarea>
+</div>
+
+<div class="fallback-bar" id="fallbackBar"><button class="btn" id="fallbackBtn"></button></div>
+
+<script>
+const tg = window.Telegram ? window.Telegram.WebApp : null;
+const inTelegram = !!(tg && tg.initData);
+if (tg) { tg.ready(); tg.expand(); }
+
+let data = { products: [], categories: [], currency: "₽" };
+let activeCat = "all";
+let query = "";
+const cart = {}; // id -> qty
+let view = "shop";
+
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => n.toLocaleString("ru-RU") + " " + data.currency;
+const byId = (id) => data.products.find(p => p.id === id);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function cartCount() { return Object.values(cart).reduce((a, b) => a + b, 0); }
+function cartSum() { return Object.entries(cart).reduce((s, [id, q]) => s + (byId(id)?.price || 0) * q, 0); }
+
+function renderTabs() {
+  const cats = [{ id: "all", title: "Все" }, ...data.categories];
+  $("tabs").innerHTML = cats.map(c =>
+    `<button class="tab ${c.id === activeCat ? "active" : ""}" data-cat="${esc(c.id)}">${esc(c.title)}</button>`).join("");
+}
+
+function renderGrid() {
+  const q = query.trim().toLowerCase();
+  const list = data.products.filter(p =>
+    (activeCat === "all" || p.category === activeCat) && (!q || p.title.toLowerCase().includes(q)));
+  if (!list.length) { $("grid").innerHTML = `<div class="empty" style="grid-column:1/-1">Ничего не найдено</div>`; return; }
+  $("grid").innerHTML = list.map(p => {
+    const qty = cart[p.id] || 0;
+    const cover = p.image ? `<img src="${esc(p.image)}" alt="">` : esc(p.emoji || "🎮");
+    const control = qty
+      ? `<div class="qty"><button data-minus="${esc(p.id)}">−</button><b>${qty}</b><button data-plus="${esc(p.id)}">+</button></div>`
+      : `<button class="btn" data-plus="${esc(p.id)}">В корзину</button>`;
+    return `<div class="card">
+      <div class="cover">${cover}</div>
+      <div class="info">
+        <div class="title">${esc(p.title)}</div>
+        <div class="platform">${esc(p.platform || "")}</div>
+        <div class="prices"><span class="price">${fmt(p.price)}</span>${p.old_price ? `<span class="old">${fmt(p.old_price)}</span>` : ""}</div>
+        ${control}
+      </div></div>`;
+  }).join("");
+}
+
+function renderCart() {
+  const rows = Object.entries(cart).map(([id, q]) => {
+    const p = byId(id);
+    return `<div class="cart-row"><span>${esc(p.title)} × ${q}</span><b>${fmt(p.price * q)}</b></div>`;
+  });
+  $("cartList").innerHTML = rows.join("") || `<div class="empty">Корзина пуста</div>`;
+  $("cartTotal").textContent = fmt(cartSum());
+}
+
+// Главная кнопка внизу: в каталоге — «Корзина», в корзине — «Оформить заказ»
+function updateMainButton() {
+  const count = cartCount();
+  const text = view === "shop" ? `Корзина · ${count} шт · ${fmt(cartSum())}` : `Оформить заказ · ${fmt(cartSum())}`;
+  if (inTelegram) {
+    if (count) { tg.MainButton.setText(text); tg.MainButton.show(); } else { tg.MainButton.hide(); }
+  } else {
+    $("fallbackBar").style.display = count ? "block" : "none";
+    $("fallbackBtn").textContent = text;
+  }
+}
+
+function showView(v) {
+  view = v;
+  $("shop").style.display = v === "shop" ? "block" : "none";
+  $("cart").classList.toggle("open", v === "cart");
+  if (v === "cart") renderCart();
+  if (inTelegram) { v === "cart" ? tg.BackButton.show() : tg.BackButton.hide(); }
+  window.scrollTo(0, 0);
+  updateMainButton();
+}
+
+function onMainClick() {
+  if (view === "shop") { showView("cart"); return; }
+  if (!cartCount()) return;
+  const order = {
+    items: Object.entries(cart).map(([id, qty]) => ({ id, qty })),
+    comment: $("comment").value.trim().slice(0, 300)
+  };
+  if (inTelegram) {
+    tg.sendData(JSON.stringify(order)); // отправит заказ боту и закроет магазин
+  } else {
+    alert("Демо-режим (открыто не в Telegram):\n" + JSON.stringify(order, null, 2));
+  }
+}
+
+function change(id, delta) {
+  cart[id] = (cart[id] || 0) + delta;
+  if (cart[id] <= 0) delete cart[id];
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+  renderGrid(); updateMainButton();
+}
+
+$("tabs").addEventListener("click", e => {
+  const b = e.target.closest("[data-cat]"); if (!b) return;
+  activeCat = b.dataset.cat; renderTabs(); renderGrid();
+});
+$("grid").addEventListener("click", e => {
+  const plus = e.target.closest("[data-plus]"), minus = e.target.closest("[data-minus]");
+  if (plus) change(plus.dataset.plus, 1);
+  if (minus) change(minus.dataset.minus, -1);
+});
+$("search").addEventListener("input", e => { query = e.target.value; renderGrid(); });
+$("backBtn").addEventListener("click", () => showView("shop"));
+$("fallbackBtn").addEventListener("click", onMainClick);
+if (inTelegram) {
+  tg.MainButton.onClick(onMainClick);
+  tg.BackButton.onClick(() => showView("shop"));
+}
+
+fetch("products.json?v=" + Date.now())
+  .then(r => r.json())
+  .then(json => {
+    data = json;
+    $("shopName").textContent = json.shop_name || "Need Game";
+    document.title = json.shop_name || "Need Game";
+    renderTabs(); renderGrid(); updateMainButton();
+  })
+  .catch(() => { $("grid").innerHTML = `<div class="empty" style="grid-column:1/-1">Не удалось загрузить каталог</div>`; });
+</script>
+</body>
+</html>
