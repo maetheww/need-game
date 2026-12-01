@@ -1,28 +1,178 @@
 {
   "shop_name": "Need Game",
   "currency": "₽",
+  "promo_ends": "2026-12-07T23:59:59+05:00",
+  "banner": {
+    "title": "Лучшие игры по выгодным ценам",
+    "text": "Следи за скидками и новинками в нашем канале",
+    "button": "Наш канал",
+    "url": "",
+    "image": "img/banner.jpg"
+  },
   "categories": [
-    {"id": "games", "title": "Игры"},
-    {"id": "subs", "title": "Подписки"},
-    {"id": "wallet", "title": "Пополнение"}
+    {
+      "id": "games",
+      "title": "Игры",
+      "subtitle": "PS4 и PS5",
+      "emoji": "🎮",
+      "image": "img/cat-games.jpg"
+    },
+    {
+      "id": "subs",
+      "title": "Подписки",
+      "subtitle": "PS Plus и EA Play",
+      "emoji": "➕",
+      "image": "img/cat-subs.jpg"
+    },
+    {
+      "id": "wallet",
+      "title": "Пополнение",
+      "subtitle": "Пополнение кошелька",
+      "emoji": "💳",
+      "image": "img/cat-wallet.jpg"
+    }
   ],
   "products": [
-    {"id": "g1", "category": "games", "title": "EA SPORTS FC 26", "platform": "PS5", "price": 4990, "old_price": 5990, "emoji": "⚽"},
-    {"id": "g2", "category": "games", "title": "Grand Theft Auto V", "platform": "PS5", "price": 1990, "emoji": "🚗"},
-    {"id": "g3", "category": "games", "title": "Ghost of Yōtei", "platform": "PS5", "price": 5490, "emoji": "🗡️"},
-    {"id": "g4", "category": "games", "title": "Marvel's Spider-Man 2", "platform": "PS5", "price": 3990, "old_price": 4990, "emoji": "🕷️"},
-    {"id": "g5", "category": "games", "title": "Red Dead Redemption 2", "platform": "PS4/PS5", "price": 1490, "emoji": "🤠"},
-    {"id": "g6", "category": "games", "title": "Minecraft", "platform": "PS4/PS5", "price": 1290, "emoji": "⛏️"},
-
-    {"id": "s1", "category": "subs", "title": "PS Plus Essential — 1 месяц", "platform": "PS4/PS5", "price": 690, "emoji": "➕"},
-    {"id": "s2", "category": "subs", "title": "PS Plus Essential — 12 месяцев", "platform": "PS4/PS5", "price": 4490, "emoji": "➕"},
-    {"id": "s3", "category": "subs", "title": "PS Plus Extra — 1 месяц", "platform": "PS4/PS5", "price": 990, "emoji": "🎮"},
-    {"id": "s4", "category": "subs", "title": "PS Plus Extra — 12 месяцев", "platform": "PS4/PS5", "price": 7490, "emoji": "🎮"},
-    {"id": "s5", "category": "subs", "title": "PS Plus Deluxe — 1 месяц", "platform": "PS4/PS5", "price": 1190, "emoji": "💎"},
-    {"id": "s6", "category": "subs", "title": "PS Plus Deluxe — 12 месяцев", "platform": "PS4/PS5", "price": 8990, "emoji": "💎"},
-    {"id": "s7", "category": "subs", "title": "EA Play — 12 месяцев", "platform": "PS4/PS5", "price": 2990, "emoji": "🏆"},
-
-    {"id": "w1", "category": "wallet", "title": "Пополнение кошелька — 1000 TL", "platform": "Турция", "price": 3290, "emoji": "💳"},
-    {"id": "w2", "category": "wallet", "title": "Пополнение кошелька — 2000 TL", "platform": "Турция", "price": 6390, "emoji": "💳"}
+    {
+      "id": "g1",
+      "category": "games",
+      "title": "EA SPORTS FC 26",
+      "platform": "PS5",
+      "price": 4990,
+      "old_price": 5990,
+      "emoji": "⚽",
+      "image": "img/g1.jpg",
+      "badge": "hit"
+    },
+    {
+      "id": "g2",
+      "category": "games",
+      "title": "Grand Theft Auto V",
+      "platform": "PS5",
+      "price": 1990,
+      "emoji": "🚗",
+      "image": "img/g2.jpg",
+      "badge": "hit"
+    },
+    {
+      "id": "g3",
+      "category": "games",
+      "title": "Ghost of Yōtei",
+      "platform": "PS5",
+      "price": 5490,
+      "emoji": "🗡️",
+      "image": "img/g3.jpg",
+      "badge": "new"
+    },
+    {
+      "id": "g4",
+      "category": "games",
+      "title": "Marvel's Spider-Man 2",
+      "platform": "PS5",
+      "price": 3990,
+      "old_price": 4990,
+      "emoji": "🕷️",
+      "image": "img/g4.jpg"
+    },
+    {
+      "id": "g5",
+      "category": "games",
+      "title": "Red Dead Redemption 2",
+      "platform": "PS4/PS5",
+      "price": 1490,
+      "emoji": "🤠",
+      "image": "img/g5.jpg"
+    },
+    {
+      "id": "g6",
+      "category": "games",
+      "title": "Minecraft",
+      "platform": "PS4/PS5",
+      "price": 1290,
+      "emoji": "⛏️",
+      "image": "img/g6.jpg"
+    },
+    {
+      "id": "s1",
+      "category": "subs",
+      "title": "PS Plus Essential — 1 месяц",
+      "platform": "PS4/PS5",
+      "price": 690,
+      "emoji": "➕",
+      "image": "img/psplus-essential.jpg"
+    },
+    {
+      "id": "s2",
+      "category": "subs",
+      "title": "PS Plus Essential — 12 месяцев",
+      "platform": "PS4/PS5",
+      "price": 4490,
+      "emoji": "➕",
+      "image": "img/psplus-essential.jpg"
+    },
+    {
+      "id": "s3",
+      "category": "subs",
+      "title": "PS Plus Extra — 1 месяц",
+      "platform": "PS4/PS5",
+      "price": 990,
+      "emoji": "🎮",
+      "image": "img/psplus-extra.jpg"
+    },
+    {
+      "id": "s4",
+      "category": "subs",
+      "title": "PS Plus Extra — 12 месяцев",
+      "platform": "PS4/PS5",
+      "price": 7490,
+      "emoji": "🎮",
+      "image": "img/psplus-extra.jpg",
+      "badge": "hit"
+    },
+    {
+      "id": "s5",
+      "category": "subs",
+      "title": "PS Plus Deluxe — 1 месяц",
+      "platform": "PS4/PS5",
+      "price": 1190,
+      "emoji": "💎",
+      "image": "img/psplus-deluxe.jpg"
+    },
+    {
+      "id": "s6",
+      "category": "subs",
+      "title": "PS Plus Deluxe — 12 месяцев",
+      "platform": "PS4/PS5",
+      "price": 8990,
+      "emoji": "💎",
+      "image": "img/psplus-deluxe.jpg"
+    },
+    {
+      "id": "s7",
+      "category": "subs",
+      "title": "EA Play — 12 месяцев",
+      "platform": "PS4/PS5",
+      "price": 2990,
+      "emoji": "🏆",
+      "image": "img/ea-play.jpg"
+    },
+    {
+      "id": "w1",
+      "category": "wallet",
+      "title": "Пополнение кошелька — 1000 TL",
+      "platform": "Турция",
+      "price": 3290,
+      "emoji": "💳",
+      "image": "img/wallet.jpg"
+    },
+    {
+      "id": "w2",
+      "category": "wallet",
+      "title": "Пополнение кошелька — 2000 TL",
+      "platform": "Турция",
+      "price": 6390,
+      "emoji": "💳",
+      "image": "img/wallet.jpg"
+    }
   ]
 }
