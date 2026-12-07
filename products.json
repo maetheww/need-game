@@ -42,7 +42,33 @@
       "old_price": 5990,
       "emoji": "⚽",
       "image": "img/g1.jpg",
-      "badge": "hit"
+      "badge": "hit",
+      "description": "Футбольный симулятор EA SPORTS: лицензированные клубы и лиги, режимы Ultimate Team, «Карьера» и Clubs.",
+      "editions": [
+        {
+          "id": "std",
+          "title": "Standard Edition",
+          "price": 4990,
+          "old_price": 5990
+        },
+        {
+          "id": "ult",
+          "title": "Ultimate Edition",
+          "price": 7490
+        }
+      ],
+      "rent": [
+        {
+          "id": "r1w",
+          "title": "1 неделя",
+          "price": 800
+        },
+        {
+          "id": "r2w",
+          "title": "2 недели",
+          "price": 1600
+        }
+      ]
     },
     {
       "id": "g2",
@@ -52,7 +78,32 @@
       "price": 1990,
       "emoji": "🚗",
       "image": "img/g2.jpg",
-      "badge": "hit"
+      "badge": "hit",
+      "description": "Открытый мир Лос-Сантоса, сюжет за трёх героев и онлайн-режим GTA Online.",
+      "editions": [
+        {
+          "id": "std",
+          "title": "Standard Edition",
+          "price": 1990
+        },
+        {
+          "id": "prem",
+          "title": "Premium Edition",
+          "price": 2490
+        }
+      ],
+      "rent": [
+        {
+          "id": "r1w",
+          "title": "1 неделя",
+          "price": 800
+        },
+        {
+          "id": "r2w",
+          "title": "2 недели",
+          "price": 1600
+        }
+      ]
     },
     {
       "id": "g3",
@@ -62,7 +113,32 @@
       "price": 5490,
       "emoji": "🗡️",
       "image": "img/g3.jpg",
-      "badge": "new"
+      "badge": "new",
+      "description": "Приключенческий экшен в открытом мире Японии 1600-х годов от создателей Ghost of Tsushima.",
+      "editions": [
+        {
+          "id": "std",
+          "title": "Standard Edition",
+          "price": 5490
+        },
+        {
+          "id": "dlx",
+          "title": "Digital Deluxe Edition",
+          "price": 6490
+        }
+      ],
+      "rent": [
+        {
+          "id": "r1w",
+          "title": "1 неделя",
+          "price": 800
+        },
+        {
+          "id": "r2w",
+          "title": "2 недели",
+          "price": 1600
+        }
+      ]
     },
     {
       "id": "g4",
@@ -72,7 +148,33 @@
       "price": 3990,
       "old_price": 4990,
       "emoji": "🕷️",
-      "image": "img/g4.jpg"
+      "image": "img/g4.jpg",
+      "description": "Питер Паркер и Майлз Моралес защищают Нью-Йорк. Два Человека-паука, огромный открытый город и Веном.",
+      "editions": [
+        {
+          "id": "std",
+          "title": "Standard Edition",
+          "price": 3990,
+          "old_price": 4990
+        },
+        {
+          "id": "dlx",
+          "title": "Digital Deluxe Edition",
+          "price": 4990
+        }
+      ],
+      "rent": [
+        {
+          "id": "r1w",
+          "title": "1 неделя",
+          "price": 800
+        },
+        {
+          "id": "r2w",
+          "title": "2 недели",
+          "price": 1600
+        }
+      ]
     },
     {
       "id": "g5",
@@ -81,7 +183,32 @@
       "platform": "PS4/PS5",
       "price": 1490,
       "emoji": "🤠",
-      "image": "img/g5.jpg"
+      "image": "img/g5.jpg",
+      "description": "Вестерн от Rockstar: история Артура Моргана и банды Ван дер Линде. В комплекте онлайн-режим Red Dead Online.",
+      "editions": [
+        {
+          "id": "std",
+          "title": "Standard Edition",
+          "price": 1490
+        },
+        {
+          "id": "ult",
+          "title": "Ultimate Edition",
+          "price": 2490
+        }
+      ],
+      "rent": [
+        {
+          "id": "r1w",
+          "title": "1 неделя",
+          "price": 800
+        },
+        {
+          "id": "r2w",
+          "title": "2 недели",
+          "price": 1600
+        }
+      ]
     },
     {
       "id": "g6",
@@ -90,7 +217,32 @@
       "platform": "PS4/PS5",
       "price": 1290,
       "emoji": "⛏️",
-      "image": "img/g6.jpg"
+      "image": "img/g6.jpg",
+      "description": "Песочница, где можно строить, выживать и исследовать бесконечные миры одному или с друзьями.",
+      "editions": [
+        {
+          "id": "std",
+          "title": "Standard Edition",
+          "price": 1290
+        },
+        {
+          "id": "dlx",
+          "title": "Deluxe Collection",
+          "price": 1990
+        }
+      ],
+      "rent": [
+        {
+          "id": "r1w",
+          "title": "1 неделя",
+          "price": 800
+        },
+        {
+          "id": "r2w",
+          "title": "2 недели",
+          "price": 1600
+        }
+      ]
     },
     {
       "id": "s1",
@@ -99,7 +251,8 @@
       "platform": "PS4/PS5",
       "price": 690,
       "emoji": "➕",
-      "image": "img/psplus-essential.jpg"
+      "image": "img/psplus-essential.jpg",
+      "description": "Онлайн-игра с друзьями, ежемесячные игры для загрузки, облачные сохранения и скидки в PS Store."
     },
     {
       "id": "s2",
@@ -108,7 +261,8 @@
       "platform": "PS4/PS5",
       "price": 4490,
       "emoji": "➕",
-      "image": "img/psplus-essential.jpg"
+      "image": "img/psplus-essential.jpg",
+      "description": "Онлайн-игра с друзьями, ежемесячные игры для загрузки, облачные сохранения и скидки в PS Store."
     },
     {
       "id": "s3",
@@ -117,7 +271,8 @@
       "platform": "PS4/PS5",
       "price": 990,
       "emoji": "🎮",
-      "image": "img/psplus-extra.jpg"
+      "image": "img/psplus-extra.jpg",
+      "description": "Всё из Essential плюс каталог из сотен игр для PS4 и PS5."
     },
     {
       "id": "s4",
@@ -127,7 +282,8 @@
       "price": 7490,
       "emoji": "🎮",
       "image": "img/psplus-extra.jpg",
-      "badge": "hit"
+      "badge": "hit",
+      "description": "Всё из Essential плюс каталог из сотен игр для PS4 и PS5."
     },
     {
       "id": "s5",
@@ -136,7 +292,8 @@
       "platform": "PS4/PS5",
       "price": 1190,
       "emoji": "💎",
-      "image": "img/psplus-deluxe.jpg"
+      "image": "img/psplus-deluxe.jpg",
+      "description": "Всё из Extra плюс классические игры и пробные версии новинок."
     },
     {
       "id": "s6",
@@ -145,7 +302,8 @@
       "platform": "PS4/PS5",
       "price": 8990,
       "emoji": "💎",
-      "image": "img/psplus-deluxe.jpg"
+      "image": "img/psplus-deluxe.jpg",
+      "description": "Всё из Extra плюс классические игры и пробные версии новинок."
     },
     {
       "id": "s7",
@@ -154,7 +312,8 @@
       "platform": "PS4/PS5",
       "price": 2990,
       "emoji": "🏆",
-      "image": "img/ea-play.jpg"
+      "image": "img/ea-play.jpg",
+      "description": "Каталог игр EA, пробные версии новинок и скидка 10% на покупки EA."
     },
     {
       "id": "w1",
@@ -163,7 +322,8 @@
       "platform": "Турция",
       "price": 3290,
       "emoji": "💳",
-      "image": "img/wallet.jpg"
+      "image": "img/wallet.jpg",
+      "description": "Пополнение баланса кошелька турецкого аккаунта PlayStation."
     },
     {
       "id": "w2",
@@ -172,7 +332,8 @@
       "platform": "Турция",
       "price": 6390,
       "emoji": "💳",
-      "image": "img/wallet.jpg"
+      "image": "img/wallet.jpg",
+      "description": "Пополнение баланса кошелька турецкого аккаунта PlayStation."
     }
   ]
 }

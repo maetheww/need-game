@@ -199,6 +199,38 @@
   .flyer img { width: 100%; height: 100%; object-fit: cover; }
   .note { font-size: 12px; color: var(--hint); text-align: center; padding: 22px 16px 4px; opacity: .8; }
   #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 100; }
+
+  /* ---------- Страница товара ---------- */
+  .pp { padding: 0 16px; }
+  .pp-hero { position: relative; aspect-ratio: 1 / 1; width: 78%; max-width: 320px; margin: 0 auto; border-radius: 22px; overflow: hidden; border: 1px solid var(--line);
+             background: linear-gradient(150deg, #1d3fa8, #0b1b52 55%, #070c22); display: flex; align-items: center; justify-content: center;
+             font-size: 90px; box-shadow: 0 20px 50px rgba(0,0,0,.45); }
+  .pp-hero img { width: 100%; height: 100%; object-fit: cover; }
+  .pp-hero .fav { top: 12px; right: 12px; width: 42px; height: 42px; font-size: 19px; }
+  .pp-hero .badges { top: 12px; left: 12px; }
+  .pp h1 { font-size: 21px; margin: 14px 0 4px; line-height: 1.2; }
+  .pp .plat { color: var(--hint); font-size: 13px; font-weight: 700; }
+  .pp .desc { color: #c4cdf2; font-size: 14px; line-height: 1.55; margin: 12px 0 4px; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 16px 0 4px; border-radius: 14px;
+         background: var(--bg2); border: 1px solid var(--line); }
+  .seg button { height: 40px; border: none; border-radius: 11px; background: transparent; color: var(--hint); font-weight: 800; font-size: 14px;
+                cursor: pointer; transition: background .2s, color .2s; }
+  .seg button.active { background: var(--grad); color: #fff; box-shadow: 0 4px 16px rgba(0,180,255,.35); }
+  .opt-title { font-size: 13px; color: var(--hint); font-weight: 700; margin: 14px 0 8px; }
+  .opt { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 16px; background: var(--card); border: 1.5px solid var(--line);
+         margin-bottom: 8px; cursor: pointer; transition: border-color .2s, transform .12s; }
+  .opt:active { transform: scale(.98); }
+  .opt.sel { border-color: var(--neon2); box-shadow: 0 0 0 3px rgba(0,224,255,.15); }
+  .opt .rad { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--hint); flex: none; position: relative; }
+  .opt.sel .rad { border-color: var(--neon2); }
+  .opt.sel .rad::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--grad); }
+  .opt .nm { flex: 1; font-weight: 700; font-size: 15px; }
+  .opt .pr { font-weight: 800; font-size: 16px; text-align: right; }
+  .opt .pr s { display: block; color: var(--hint); font-size: 12px; font-weight: 600; }
+  .rent-note { font-size: 12px; color: var(--hint); line-height: 1.5; margin: 4px 0 0; }
+  .rentline { font-size: 11px; font-weight: 800; color: var(--neon2); }
+  .citem .mid small { display: block; font-size: 12px; color: var(--hint); font-weight: 700; margin: 2px 0; }
+  .card .cover, .card .title { cursor: pointer; }
 </style>
 </head>
 <body>
@@ -225,6 +257,8 @@
   <div id="promo"></div>
   <div class="sec"><h2 class="h">🔥 Акции</h2><a data-go="sale">Смотреть все ›</a></div>
   <div class="row" id="saleRow"></div>
+  <div class="sec"><h2 class="h">🕒 Аренда игр</h2><a data-go="rent">Все ›</a></div>
+  <div class="row" id="rentRow"></div>
   <div class="sec"><h2 class="h">Хиты</h2><a data-go="all">Каталог ›</a></div>
   <div class="row" id="hitRow"></div>
   <div class="note">Неофициальный магазин. Не связан с Sony Interactive Entertainment.</div>
@@ -258,6 +292,9 @@
   </div>
 </section>
 
+<!-- Страница товара -->
+<section class="page" id="page-product"><div class="pp" id="pp"></div></section>
+
 <nav class="nav" id="nav">
   <button data-page="home" class="active">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Главная</button>
@@ -283,7 +320,9 @@ let data = { products: [], categories: [], currency: "₽" };
 let page = "home";
 let activeCat = "all";
 let query = "";
-const cart = {};      // id -> qty
+const cart = {};      // "id|вариант" -> { id, v, qty }
+let prevPage = "home";
+let cur = { id: null, mode: "buy", v: null }; // открытый товар
 let favs = new Set(); // избранное
 let sending = false;
 
@@ -292,6 +331,14 @@ const fmt = (n) => n.toLocaleString("ru-RU") + " " + data.currency;
 const byId = (id) => data.products.find(p => p.id === id);
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const discount = (p) => p.old_price && p.old_price > p.price ? Math.round((1 - p.price / p.old_price) * 100) : 0;
+// издания товара (если не заданы — одна цена) и аренда
+const editions = (p) => p.editions && p.editions.length ? p.editions : [{ id: "base", title: "Стандарт", price: p.price, old_price: p.old_price }];
+const rents = (p) => p.rent || [];
+const hasChoice = (p) => editions(p).length > 1 || rents(p).length > 0;
+const variant = (p, v) => editions(p).find(e => e.id === v) || rents(p).find(r => r.id === v);
+const isRent = (p, v) => rents(p).some(r => r.id === v);
+const keyOf = (id, v) => id + "|" + v;
+const minRent = (p) => Math.min(...rents(p).map(r => r.price));
 // картинка товара; если файла нет — эмодзи
 const pic = (src, emoji) => src ? `<img src="${esc(src)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${esc(emoji)}'))">` : esc(emoji);
 
@@ -341,9 +388,10 @@ function go(p, opts = {}) {
   if (opts.cat) { activeCat = opts.cat; }
   page = p;
   document.querySelectorAll(".page").forEach(s => s.classList.toggle("active", s.id === "page-" + p));
-  document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.page === p));
+  document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.page === (p === "product" ? prevPage : p)));
   if (p === "catalog") { renderChips(); renderGrid(true); }
   if (p === "cart") renderCart();
+  if (p === "product") renderProduct(true);
   if (inTelegram) { p === "home" ? tg.BackButton.hide() : tg.BackButton.show(); }
   window.scrollTo(0, 0);
   haptic();
@@ -375,18 +423,21 @@ function renderHome() {
     if (inTelegram && /^https:\/\/t\.me\//.test(b.url)) tg.openTelegramLink(b.url); else window.open(b.url, "_blank");
   };
 
-  const tile = (p, i) => {
-    const off = discount(p);
+  const tile = (p, i, rentMode) => {
+    const off = rentMode ? 0 : discount(p);
     return `<div class="tile appear" data-open="${esc(p.id)}" style="animation-delay:${i * 60}ms">
       <div class="pic"><div class="badges">${off ? `<span class="badge off">−${off}%</span>` : ""}${p.badge === "hit" ? `<span class="badge hit">ХИТ</span>` : ""}${p.badge === "new" ? `<span class="badge new">НОВИНКА</span>` : ""}</div>${pic(p.image, p.emoji || "🎮")}</div>
       <div class="t">${esc(p.title)}</div>
-      <div class="pr" style="${off ? "color:var(--sale)" : ""}">${fmt(p.price)}${off ? `<s>${fmt(p.old_price)}</s>` : ""}</div>
+      <div class="pr" style="${off ? "color:var(--sale)" : ""}">${rentMode ? `от ${fmt(minRent(p))}` : fmt(p.price)}${off ? `<s>${fmt(p.old_price)}</s>` : ""}</div>
     </div>`;
   };
   const sale = data.products.filter(discount);
   const hits = data.products.filter(p => p.badge === "hit" || p.badge === "new");
-  $("saleRow").innerHTML = sale.length ? sale.map(tile).join("") : `<div class="empty" style="padding:20px">Скоро здесь будут скидки</div>`;
-  $("hitRow").innerHTML = (hits.length ? hits : data.products.slice(0, 6)).map(tile).join("");
+  $("saleRow").innerHTML = sale.length ? sale.map((p, i) => tile(p, i)).join("") : `<div class="empty" style="padding:20px">Скоро здесь будут скидки</div>`;
+  $("hitRow").innerHTML = (hits.length ? hits : data.products.slice(0, 6)).map((p, i) => tile(p, i)).join("");
+  const rentList = data.products.filter(p => rents(p).length);
+  $("rentRow").innerHTML = rentList.map((p, i) => tile(p, i, true)).join("");
+  $("rentRow").previousElementSibling.style.display = $("rentRow").style.display = rentList.length ? "" : "none";
   tickTimer();
 }
 
@@ -394,6 +445,7 @@ function renderHome() {
 function renderChips() {
   const chips = [{ id: "all", title: "Все" }];
   if (data.products.some(discount)) chips.push({ id: "sale", title: "🔥 Скидки" });
+  if (data.products.some(p => rents(p).length)) chips.push({ id: "rent", title: "🕒 Аренда" });
   chips.push(...data.categories);
   chips.push({ id: "fav", title: "❤️ Избранное" + (favs.size ? " · " + favs.size : "") });
   $("chips").innerHTML = chips.map(c =>
@@ -403,23 +455,27 @@ function renderChips() {
 }
 
 function cardHTML(p, i, animate) {
-  const qty = cart[p.id] || 0;
+  const k = keyOf(p.id, editions(p)[0].id);
+  const qty = cart[k] ? cart[k].qty : 0;
   const off = discount(p);
   const badges = [
     off ? `<span class="badge off">−${off}%</span>` : "",
     p.badge === "hit" ? `<span class="badge hit">ХИТ</span>` : "",
     p.badge === "new" ? `<span class="badge new">НОВИНКА</span>` : ""
   ].join("");
-  const control = qty
-    ? `<div class="qty"><button data-minus="${esc(p.id)}">−</button><b>${qty}</b><button data-plus="${esc(p.id)}">+</button></div>`
-    : `<button class="btn" data-plus="${esc(p.id)}">В корзину</button>`;
+  const control = hasChoice(p)
+    ? `<button class="btn" data-open="${esc(p.id)}">Выбрать</button>`
+    : qty
+    ? `<div class="qty"><button data-minus="${esc(k)}">−</button><b>${qty}</b><button data-plus="${esc(k)}">+</button></div>`
+    : `<button class="btn" data-plus="${esc(k)}">В корзину</button>`;
   return `<div class="card ${animate ? "appear" : ""}" style="${animate ? `animation-delay:${Math.min(i, 10) * 55}ms` : ""}">
-    <div class="cover"><div class="badges">${badges}</div>
+    <div class="cover" data-open="${esc(p.id)}"><div class="badges">${badges}</div>
       <button class="fav" data-fav="${esc(p.id)}">${favs.has(p.id) ? "❤️" : "🤍"}</button>${pic(p.image, p.emoji || "🎮")}</div>
     <div class="info">
-      <div class="title">${esc(p.title)}</div>
+      <div class="title" data-open="${esc(p.id)}">${esc(p.title)}</div>
       <div class="platform">${esc(p.platform || "")}</div>
-      <div class="prices"><span class="price ${off ? "sale" : ""}">${fmt(p.price)}</span>${off ? `<span class="old">${fmt(p.old_price)}</span>` : ""}</div>
+      ${rents(p).length ? `<div class="rentline">🕒 аренда от ${fmt(minRent(p))}</div>` : ""}
+      <div class="prices"><span class="price ${off ? "sale" : ""}">${editions(p).length > 1 ? "от " : ""}${fmt(p.price)}</span>${off ? `<span class="old">${fmt(p.old_price)}</span>` : ""}</div>
       ${control}
     </div></div>`;
 }
@@ -427,7 +483,7 @@ function cardHTML(p, i, animate) {
 function renderGrid(animate) {
   const q = query.trim().toLowerCase();
   const list = data.products.filter(p => {
-    const inCat = activeCat === "all" || (activeCat === "sale" ? discount(p) > 0 : activeCat === "fav" ? favs.has(p.id) : p.category === activeCat);
+    const inCat = activeCat === "all" || (activeCat === "sale" ? discount(p) > 0 : activeCat === "rent" ? rents(p).length > 0 : activeCat === "fav" ? favs.has(p.id) : p.category === activeCat);
     return inCat && (!q || p.title.toLowerCase().includes(q));
   });
   if (!list.length) {
@@ -446,18 +502,19 @@ function renderSkeleton() {
 }
 
 /* ---------- Корзина ---------- */
-const cartCount = () => Object.values(cart).reduce((a, b) => a + b, 0);
-const cartSum = () => Object.entries(cart).reduce((s, [id, q]) => s + (byId(id)?.price || 0) * q, 0);
+const cartCount = () => Object.values(cart).reduce((a, c) => a + c.qty, 0);
+const cartSum = () => Object.values(cart).reduce((s, c) => { const p = byId(c.id), o = p && variant(p, c.v); return s + (o ? o.price : 0) * c.qty; }, 0);
 
 function renderCart() {
   const ids = Object.keys(cart);
   $("cartBottom").style.display = ids.length ? "" : "none";
-  $("cartList").innerHTML = ids.length ? ids.map(id => {
-    const p = byId(id), q = cart[id];
+  $("cartList").innerHTML = ids.length ? ids.map(k => {
+    const c = cart[k], p = byId(c.id), o = variant(p, c.v), q = c.qty;
+    const label = isRent(p, c.v) ? "🕒 Аренда · " + o.title : (c.v !== "base" ? o.title : "");
     return `<div class="citem">
       <div class="pic">${pic(p.image, p.emoji || "🎮")}</div>
-      <div class="mid"><b>${esc(p.title)}</b><span>${fmt(p.price * q)}</span></div>
-      <div class="qty"><button data-minus="${esc(id)}">−</button><b>${q}</b><button data-plus="${esc(id)}">+</button></div>
+      <div class="mid"><b>${esc(p.title)}</b>${label ? `<small>${esc(label)}</small>` : ""}<span>${fmt(o.price * q)}</span></div>
+      <div class="qty"><button data-minus="${esc(k)}">−</button><b>${q}</b><button data-plus="${esc(k)}">+</button></div>
     </div>`;
   }).join("") : `<div class="empty"><span class="big">🛒</span>Корзина пуста<br><br><button class="btn" style="width:auto;padding:0 22px" data-gopage="catalog">Перейти в каталог</button></div>`;
   $("cartCount").textContent = cartCount() + " шт";
@@ -472,11 +529,11 @@ function updateBadges(bump) {
 
 /* ---------- Полёт товара в корзину ---------- */
 function flyToCart(fromEl, p) {
-  const holder = fromEl.closest(".card");
-  const rect = holder ? holder.querySelector(".cover").getBoundingClientRect() : fromEl.getBoundingClientRect();
+  const holder = fromEl.closest(".card") ? fromEl.closest(".card").querySelector(".cover") : document.querySelector(".pp-hero");
+  const rect = holder ? holder.getBoundingClientRect() : fromEl.getBoundingClientRect();
   const f = document.createElement("div");
   f.className = "flyer";
-  f.innerHTML = holder && holder.querySelector(".cover img") ? `<img src="${esc(p.image)}" alt="">` : esc(p.emoji || "🎮");
+  f.innerHTML = holder && holder.querySelector("img") ? `<img src="${esc(p.image)}" alt="">` : esc(p.emoji || "🎮");
   const sx = rect.left + rect.width / 2 - 30, sy = rect.top + rect.height / 2 - 30;
   f.style.left = sx + "px"; f.style.top = sy + "px";
   document.body.appendChild(f);
@@ -515,7 +572,7 @@ function checkout() {
   if (!cartCount() || sending) return;
   sending = true;
   const order = {
-    items: Object.entries(cart).map(([id, qty]) => ({ id, qty })),
+    items: Object.values(cart).map(({ id, v, qty }) => ({ id, v, qty })),
     comment: $("comment").value.trim().slice(0, 300)
   };
   haptic("success");
@@ -527,20 +584,57 @@ function checkout() {
   }, 1200);
 }
 
-function change(id, delta, el) {
-  cart[id] = (cart[id] || 0) + delta;
-  if (cart[id] <= 0) delete cart[id];
-  if (delta > 0 && el && page === "catalog") flyToCart(el, byId(id));
+function change(k, delta, el) {
+  const [id, v] = k.split("|");
+  if (!cart[k]) cart[k] = { id, v, qty: 0 };
+  cart[k].qty += delta;
+  if (cart[k].qty <= 0) delete cart[k];
+  if (delta > 0 && el && (page === "catalog" || page === "product")) flyToCart(el, byId(id));
   haptic(delta > 0 ? "light" : "select");
   if (page === "catalog") renderGrid(false);
   if (page === "cart") renderCart();
   updateBadges(delta > 0);
 }
 
+/* ---------- Страница товара ---------- */
+function openProduct(id) {
+  const p = byId(id); if (!p) return;
+  if (page !== "product") prevPage = page;
+  cur = { id, mode: "buy", v: editions(p)[0].id };
+  go("product");
+}
+
+function renderProduct(animate) {
+  const p = byId(cur.id); if (!p) return;
+  const rentMode = cur.mode === "rent";
+  const off = rentMode ? 0 : discount(p);
+  const list = rentMode ? rents(p) : editions(p);
+  const sel = variant(p, cur.v) || list[0];
+  const badges = [
+    off ? `<span class="badge off">−${off}%</span>` : "",
+    p.badge === "hit" ? `<span class="badge hit">ХИТ</span>` : "",
+    p.badge === "new" ? `<span class="badge new">НОВИНКА</span>` : ""
+  ].join("");
+  const opts = list.map(o => `<div class="opt ${o.id === sel.id ? "sel" : ""}" data-opt="${esc(o.id)}"><span class="rad"></span>
+      <div class="nm">${esc(o.title)}</div><div class="pr">${fmt(o.price)}${o.old_price ? `<s>${fmt(o.old_price)}</s>` : ""}</div></div>`).join("");
+  $("pp").innerHTML = `
+    <div class="pp-hero ${animate ? "appear" : ""}"><div class="badges">${badges}</div>
+      <button class="fav" data-fav="${esc(p.id)}">${favs.has(p.id) ? "❤️" : "🤍"}</button>${pic(p.image, p.emoji || "🎮")}</div>
+    <h1 class="h">${esc(p.title)}</h1>
+    <div class="plat">${esc(p.platform || "")}</div>
+    ${p.description ? `<p class="desc">${esc(p.description)}</p>` : ""}
+    ${rents(p).length ? `<div class="seg"><button data-mode="buy" class="${rentMode ? "" : "active"}">Купить</button><button data-mode="rent" class="${rentMode ? "active" : ""}">🕒 Арендовать</button></div>` : ""}
+    <div class="opt-title">${rentMode ? "Срок аренды" : (list.length > 1 ? "Издание" : "Цена")}</div>
+    ${opts}
+    ${rentMode ? `<p class="rent-note">После заказа продавец напишет вам и расскажет, как получить игру на выбранный срок.</p>` : ""}
+    <button class="cta" id="ppBuy" style="margin:16px 0 6px;width:100%">${rentMode ? "Арендовать" : "В корзину"} · ${fmt(sel.price)}</button>`;
+}
+
 function toggleFav(id) {
   favs.has(id) ? favs.delete(id) : favs.add(id);
   saveFavs(); haptic("light");
   renderChips();
+  if (page === "product") { renderProduct(false); return; }
   if (activeCat === "fav") renderGrid(false);
   else {
     const btn = document.querySelector(`[data-fav="${CSS.escape(id)}"]`);
@@ -555,10 +649,17 @@ document.addEventListener("click", e => {
   const goCat = t.closest("[data-go]");                if (goCat) return go("catalog", { cat: goCat.dataset.go });
   const cat = t.closest(".cat[data-cat]");             if (cat) return go("catalog", { cat: cat.dataset.cat });
   const chip = t.closest(".chip[data-cat]");           if (chip) { activeCat = chip.dataset.cat; haptic(); renderChips(); renderGrid(true); return; }
-  const open = t.closest("[data-open]");               if (open) { const p = byId(open.dataset.open); query = p.title; $("search").value = p.title; return go("catalog", { cat: "all" }); }
   const fav = t.closest("[data-fav]");                 if (fav) return toggleFav(fav.dataset.fav);
   const plus = t.closest("[data-plus]");               if (plus) return change(plus.dataset.plus, 1, plus);
   const minus = t.closest("[data-minus]");             if (minus) return change(minus.dataset.minus, -1, minus);
+  const mode = t.closest("[data-mode]");               if (mode) { const p = byId(cur.id); cur.mode = mode.dataset.mode; cur.v = (cur.mode === "rent" ? rents(p) : editions(p))[0].id; haptic(); return renderProduct(false); }
+  const opt = t.closest("[data-opt]");                 if (opt) { cur.v = opt.dataset.opt; haptic(); return renderProduct(false); }
+  const buy = t.closest("#ppBuy");                     if (buy) {
+    change(keyOf(cur.id, cur.v), 1, buy);
+    buy.textContent = "✓ Добавлено в корзину"; setTimeout(() => { if (page === "product") renderProduct(false); }, 1100);
+    return;
+  }
+  const open = t.closest("[data-open]");               if (open) return openProduct(open.dataset.open);
 });
 $("ctaBtn").onclick = () => go("catalog", { cat: "all" });
 $("searchBtn").onclick = () => { go("catalog"); setTimeout(() => $("search").focus(), 50); };
@@ -566,6 +667,7 @@ $("topCart").onclick = () => go("cart");
 $("checkoutBtn").onclick = checkout;
 $("search").addEventListener("input", e => { query = e.target.value; renderGrid(false); });
 if (inTelegram) tg.BackButton.onClick(() => {
+  if (page === "product") return go(prevPage);
   if (query && page === "catalog") { query = ""; $("search").value = ""; }
   go("home");
 });
